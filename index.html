@@ -369,18 +369,20 @@
     .bible-reading[data-theme="black"]{--br-bg:#111;--br-fg:#f4f4f0;--br-title:#cfe4c4;--br-num:#9cc58d;--br-hl:#6b5a14;--br-hl-fg:#fff3c4;--br-border:#333}
     .bible-reading strong{display:block;font:800 .74em/1.35 "DM Sans",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--br-title);margin:0 0 12px}
     .bible-reading p{margin:0 0 .9em}
-    .bible-reading p[data-id]{cursor:pointer;-webkit-tap-highlight-color:rgba(82,123,86,.18)}
-    .bible-reading .verse-num{font:700 .64em/1 "DM Sans",sans-serif;color:var(--br-num);vertical-align:super;margin-right:5px;border:0;background:none;padding:2px 3px;cursor:pointer;border-radius:4px}
+    .bible-reading p.bible-para{margin:0 0 1.05em}
+    .bible-reading p.bible-para:last-of-type{margin-bottom:0}
+    .bible-reading .verse{cursor:pointer;-webkit-tap-highlight-color:rgba(82,123,86,.18);border-radius:4px}
+    .bible-reading .verse-num{font:700 .64em/1 "DM Sans",sans-serif;color:var(--br-num);vertical-align:super;margin-right:4px;border:0;background:none;padding:2px;cursor:pointer;border-radius:4px}
     .bible-reading .verse-num:hover,.bible-reading .verse-num:focus-visible{background:var(--br-hl);color:var(--br-hl-fg);outline:none}
-    .bible-reading p.is-highlighted{--hl-bg:#ffe58a;--hl-fg:#3b2f0b;background:var(--hl-bg);color:var(--hl-fg);border-radius:6px;padding:2px 5px;margin-left:-5px;margin-right:-5px;box-shadow:0 0 0 1px var(--hl-bg)}
-    .bible-reading p.is-highlighted[data-hl-color="yellow"]{--hl-bg:#ffe58a;--hl-fg:#3b2f0b}
-    .bible-reading p.is-highlighted[data-hl-color="green"]{--hl-bg:#cdeccb;--hl-fg:#1f3b24}
-    .bible-reading p.is-highlighted[data-hl-color="blue"]{--hl-bg:#cfe6ff;--hl-fg:#16324f}
-    .bible-reading p.is-highlighted[data-hl-color="pink"]{--hl-bg:#ffd1dc;--hl-fg:#4a1f2d}
-    .bible-reading p.is-highlighted[data-hl-color="purple"]{--hl-bg:#e3d2ff;--hl-fg:#33204f}
-    .bible-reading p.is-highlighted[data-hl-color="orange"]{--hl-bg:#ffd7b0;--hl-fg:#4a2a12}
-    .bible-reading p.is-highlighted .verse-num{color:var(--hl-fg);opacity:.72}
-    .bible-reading p.is-reading{outline:2px solid var(--br-num);outline-offset:3px;border-radius:4px}
+    .bible-reading .verse.is-highlighted{--hl-bg:#ffe58a;--hl-fg:#3b2f0b;background:var(--hl-bg);color:var(--hl-fg);padding:1px 2px;margin:0 -1px;box-shadow:0 0 0 1px var(--hl-bg);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .bible-reading .verse.is-highlighted[data-hl-color="yellow"]{--hl-bg:#ffe58a;--hl-fg:#3b2f0b}
+    .bible-reading .verse.is-highlighted[data-hl-color="green"]{--hl-bg:#cdeccb;--hl-fg:#1f3b24}
+    .bible-reading .verse.is-highlighted[data-hl-color="blue"]{--hl-bg:#cfe6ff;--hl-fg:#16324f}
+    .bible-reading .verse.is-highlighted[data-hl-color="pink"]{--hl-bg:#ffd1dc;--hl-fg:#4a1f2d}
+    .bible-reading .verse.is-highlighted[data-hl-color="purple"]{--hl-bg:#e3d2ff;--hl-fg:#33204f}
+    .bible-reading .verse.is-highlighted[data-hl-color="orange"]{--hl-bg:#ffd7b0;--hl-fg:#4a2a12}
+    .bible-reading .verse.is-highlighted .verse-num{color:var(--hl-fg);opacity:.72}
+    .bible-reading .verse.is-reading{outline:2px solid var(--br-num);outline-offset:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     .bible-reader-meta{min-height:18px;margin:4px 0 0;font-size:11px}
     .bible-hl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid rgba(52,67,51,.18)}
     .bible-hl-dot[data-color="yellow"],.verse-color-btn[data-color="yellow"]{background:#ffe58a}
@@ -998,15 +1000,17 @@
         return text.replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
       }
       function parseUSFM(raw){
-        const out=[];let book="",chapter=0,verse=0,buf="";
-        const flush=()=>{const text=cleanUSFMText(buf);if(book&&bookNames[book]&&chapter&&verse&&text)out.push({id:book+"."+chapter+"."+verse,book,chapter,verse,text});buf="";};
+        const paraBreakTags=["p","m","b","pi","li","li1","li2","pc","mi","nb","s","s1","s2","s3"];
+        const out=[];let book="",chapter=0,verse=0,buf="",breakNext=false,verseBreak=false;
+        const flush=()=>{const text=cleanUSFMText(buf);if(book&&bookNames[book]&&chapter&&verse&&text){const row={id:book+"."+chapter+"."+verse,book,chapter,verse,text};if(verseBreak&&out.length)row.breakBefore=true;out.push(row);}buf="";};
         const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/);
         for(const line of lines){const m=line.match(/^\\([a-z0-9]+\*?)\s*(.*)$/i);if(!m){if(verse)buf+=" "+line;continue;}
           const tag=m[1],rest=m[2]||"";
           if(tag==="id"){flush();book=(rest.trim().split(/\s+/)[0]||"").toUpperCase();}
           else if(tag==="c"){flush();chapter=parseInt(rest,10)||0;verse=0;}
-          else if(tag==="v"){flush();const vm=rest.match(/^(\d+)(?:[-,]\d+)?\s*(.*)$/);if(vm){verse=parseInt(vm[1],10);buf=vm[2]||"";}}
-          else if(["p","m","q","q1","q2","q3","li","li1","li2","pi","b"].includes(tag)){if(verse)buf+=" ";}
+          else if(tag==="v"){flush();const vm=rest.match(/^(\d+)(?:[-,]\d+)?\s*(.*)$/);if(vm){verse=parseInt(vm[1],10);buf=vm[2]||"";verseBreak=breakNext;breakNext=false;}}
+          else if(paraBreakTags.includes(tag)){if(verse)breakNext=true;if(verse&&["p","m","q","q1","q2","q3","li","li1","li2","pi","b"].includes(tag))buf+=" ";}
+          else if(["q","q1","q2","q3"].includes(tag)){if(verse)buf+=" ";}
           else if(tag==="f"||tag==="x"){buf+=" ";}
           else if(tag.endsWith("*")){buf+=" ";}
           else if(verse && !["h","toc","mt","ms","s","r","d","sp","rem","ide","usfm","periph","cl","cp"].some(x=>tag===x||tag.startsWith(x)))buf+=" "+rest;
@@ -1061,11 +1065,11 @@
       function highlightColor(hl){return hl&&HIGHLIGHT_COLORS.includes(hl.color)?hl.color:"yellow";}
       function syncHighlightDisplay(){
         const highlights=readHighlights();
-        document.querySelectorAll("#bible-reading p[data-id]").forEach(p=>{
-          const hl=highlights[p.dataset.id],on=!!hl,color=highlightColor(hl),n=p.querySelector(".verse-num");
-          p.classList.toggle("is-highlighted",on);
-          if(on)p.dataset.hlColor=color;else delete p.dataset.hlColor;
-          if(n){n.setAttribute("aria-label",(on?"Highlighted. ":"")+"Highlight or share "+(p.dataset.ref||"verse"));n.title="Highlight or share this verse";}
+        document.querySelectorAll("#bible-reading .verse[data-id]").forEach(el=>{
+          const hl=highlights[el.dataset.id],on=!!hl,color=highlightColor(hl),n=el.querySelector(".verse-num");
+          el.classList.toggle("is-highlighted",on);
+          if(on)el.dataset.hlColor=color;else delete el.dataset.hlColor;
+          if(n){n.setAttribute("aria-label",(on?"Highlighted. ":"")+"Highlight or share "+(el.dataset.ref||"verse"));n.title="Highlight or share this verse";}
         });
       }
       function setVerseHighlight(v,color){
@@ -1126,28 +1130,56 @@
         items=items.filter(x=>!(x&&x.book===entry.book&&x.chapter===entry.chapter&&x.start===entry.start&&x.end===entry.end));
         items.unshift(entry);writeJSON(HISTORY_KEY,items.slice(0,20));
       }
+      function groupVersesIntoParagraphs(list){
+        // Bibles imported with the current importer keep their original USFM paragraphs.
+        if(list.some(v=>v.breakBefore)){
+          const groups=[];let current=[];
+          list.forEach(v=>{if(current.length&&v.breakBefore){groups.push(current);current=[];}current.push(v);});
+          if(current.length)groups.push(current);
+          return groups;
+        }
+        // Older imports have no paragraph markers: group consecutive verses into
+        // readable paragraphs of about 300–620 characters (at most 5 verses).
+        const groups=[];let current=[],chars=0;
+        for(const v of list){
+          const len=String(v.text||"").length;
+          if(current.length&&(current.length>=5||(chars>=300&&chars+len>620))){groups.push(current);current=[];chars=0;}
+          current.push(v);chars+=len;
+        }
+        if(current.length)groups.push(current);
+        // Avoid leaving a single verse alone at the end when the previous paragraph can share one.
+        if(groups.length>1&&groups[groups.length-1].length===1&&groups[groups.length-2].length>=3){
+          groups[groups.length-1].unshift(groups[groups.length-2].pop());
+        }
+        return groups;
+      }
       function renderPassage(){
         const box=$("bible-reading");box.replaceChildren();
         const heading=document.createElement("strong");heading.textContent=passageLabel(current);box.append(heading);
         if(!verses.length){const p=document.createElement("p");p.textContent="No verses found in that range.";box.append(p);return;}
         const highlights=readHighlights();
-        verses.forEach(v=>{
-          const p=document.createElement("p"),n=document.createElement("button");
-          const ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse,hl=highlights[v.id],on=!!hl,color=highlightColor(hl);
-          p.dataset.id=v.id;p.dataset.ref=ref;
-          n.type="button";n.className="verse-num";n.textContent=v.verse;
-          n.setAttribute("aria-haspopup","dialog");
-          n.setAttribute("aria-label",(on?"Highlighted. ":"")+"Highlight or share "+ref);
-          n.title="Highlight or share this verse";
-          n.addEventListener("click",e=>{e.stopPropagation();openVersePopup(v,n);});
-          p.append(n,document.createTextNode(v.text));
-          p.addEventListener("click",e=>{
-            if(e.target.closest("button"))return;
-            const selection=window.getSelection?String(window.getSelection()):"";
-            if(selection&&selection.trim())return;
-            openVersePopup(v,n);
+        groupVersesIntoParagraphs(verses).forEach(group=>{
+          const p=document.createElement("p");p.className="bible-para";
+          group.forEach((v,index)=>{
+            const span=document.createElement("span"),n=document.createElement("button");
+            const ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse,hl=highlights[v.id],on=!!hl,color=highlightColor(hl);
+            span.className="verse";span.dataset.id=v.id;span.dataset.ref=ref;
+            n.type="button";n.className="verse-num";n.textContent=v.verse;
+            n.setAttribute("aria-haspopup","dialog");
+            n.setAttribute("aria-label",(on?"Highlighted. ":"")+"Highlight or share "+ref);
+            n.title="Highlight or share this verse";
+            n.addEventListener("click",e=>{e.stopPropagation();openVersePopup(v,n);});
+            span.append(n,document.createTextNode(v.text));
+            span.addEventListener("click",e=>{
+              if(e.target.closest("button"))return;
+              const selection=window.getSelection?String(window.getSelection()):"";
+              if(selection&&selection.trim())return;
+              openVersePopup(v,n);
+            });
+            if(on){span.classList.add("is-highlighted");span.dataset.hlColor=color;}
+            p.append(span);
+            if(index<group.length-1)p.append(document.createTextNode(" "));
           });
-          if(on){p.classList.add("is-highlighted");p.dataset.hlColor=color;}
           box.append(p);
         });
       }
@@ -1156,7 +1188,7 @@
         readingToken++;
         const was=isReading;isReading=false;
         if("speechSynthesis" in window){try{window.speechSynthesis.cancel();}catch(e){}}
-        document.querySelectorAll("#bible-reading p.is-reading").forEach(p=>p.classList.remove("is-reading"));
+        document.querySelectorAll("#bible-reading .verse.is-reading").forEach(el=>el.classList.remove("is-reading"));
         const btn=$("bible-read-aloud");
         if(btn){btn.setAttribute("aria-pressed","false");btn.textContent="🔊 Read aloud";}
         if(was&&!silent)readerMessage("Reading stopped.");
@@ -1171,14 +1203,14 @@
         let i=0;
         const next=()=>{
           if(token!==readingToken||!isReading)return;
-          document.querySelectorAll("#bible-reading p.is-reading").forEach(p=>p.classList.remove("is-reading"));
+          document.querySelectorAll("#bible-reading .verse.is-reading").forEach(el=>el.classList.remove("is-reading"));
           if(i>=verses.length){
             isReading=false;btn.setAttribute("aria-pressed","false");btn.textContent="🔊 Read aloud";
             readerMessage("Finished reading "+passageLabel(current)+".");return;
           }
           const v=verses[i++];
-          const p=Array.from(document.querySelectorAll("#bible-reading p[data-id]")).find(el=>el.dataset.id===v.id);
-          if(p){p.classList.add("is-reading");p.scrollIntoView({behavior:"smooth",block:"nearest"});}
+          const p=Array.from(document.querySelectorAll("#bible-reading .verse[data-id]")).find(el=>el.dataset.id===v.id);
+          if(p){p.classList.add("is-reading");p.scrollIntoView({behavior:"smooth",block:"center"});}
           const u=new SpeechSynthesisUtterance(v.verse+". "+v.text);
           u.lang="en-US";u.rate=0.95;
           try{
@@ -1480,7 +1512,15 @@
       (async()=>{
         try{
           db=await openDB();
-          const existing=await getAll(true);
+          let existing=await getAll(true);
+          // Always purge deuterocanonical or unknown books from earlier imports,
+          // even if the stored Bible is incomplete.
+          const extras=existing.filter(v=>!bookNames[v.book]);
+          if(extras.length){
+            await tx("readwrite",st=>{extras.forEach(v=>st.delete(v.id));});
+            existing=existing.filter(v=>bookNames[v.book]);
+            allVerses=existing;
+          }
           if(existing.length>=20000){await populate();}
           else{showManualSetup();}
         }catch(e){
@@ -2143,7 +2183,20 @@ ${sections}
 
     // Register the service worker only on secure origins (HTTPS or localhost).
     if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Offline support unavailable",err)));
+      window.addEventListener("load", () => {
+        const hadController = !!navigator.serviceWorker.controller;
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          // Only reload when an update replaces an existing service worker, not
+          // on the very first install.
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          location.reload();
+        });
+        navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
+          .then(reg => reg.update().catch(() => {}))
+          .catch(err => console.warn("Offline support unavailable", err));
+      });
     }
 
   </script>

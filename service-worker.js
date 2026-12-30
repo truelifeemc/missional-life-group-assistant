@@ -1,6 +1,6 @@
 // Offline app shell for Little Branch.
-// Bump CACHE_NAME (v3 -> v4 -> ...) whenever you publish a changed index.html.
-const CACHE_NAME = "little-branch-v3";
+// Bump CACHE_NAME (v5 -> v6 -> ...) whenever you publish a changed index.html.
+const CACHE_NAME = "little-branch-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png"
 ];
+const INDEX_URL = new URL("./index.html", self.registration.scope).href;
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -33,11 +34,11 @@ self.addEventListener("fetch", event => {
   // Leave cross-origin requests (AI backend, fonts, Bible downloads) alone.
   if (url.origin !== self.location.origin) return;
 
-  // Page loads: network first so updates appear right away, then the cached
-  // app shell when the device is offline.
+  // Page loads: network first (bypassing the browser's HTTP cache) so updates
+  // appear immediately, then fall back to the cached app shell when offline.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request.url, { cache: "no-store", credentials: "same-origin" })
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -45,7 +46,7 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+        .catch(() => caches.match(request).then(cached => cached || caches.match(INDEX_URL)))
     );
     return;
   }
