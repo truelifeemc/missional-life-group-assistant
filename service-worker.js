@@ -1,3 +1,5 @@
+// Offline app shell for Little Branch.
+// Bump CACHE_NAME (v3 -> v4 -> ...) whenever you publish a changed index.html.
 const CACHE_NAME = "little-branch-v3";
 const APP_SHELL = [
   "./",
@@ -24,18 +26,42 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  // Leave cross-origin requests (AI backend, fonts, Bible downloads) alone.
   if (url.origin !== self.location.origin) return;
+
+  // Page loads: network first so updates appear right away, then the cached
+  // app shell when the device is offline.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Other same-origin files: serve from cache, refresh in the background.
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      const network = fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => cached || caches.match("./index.html"));
+    caches.match(request).then(cached => {
+      const network = fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
       return cached || network;
     })
   );

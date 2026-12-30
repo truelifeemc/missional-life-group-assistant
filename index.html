@@ -959,7 +959,7 @@
     (() => {
       const $ = id => document.getElementById(id);
       const DB_NAME="littleBranchWEBBible", STORE="verses", VERSION=1;
-      const bookNames={GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Songs",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",TOB:"Tobit",JDT:"Judith",ESG:"Esther (Greek)",WIS:"Wisdom of Solomon",SIR:"Sirach",BAR:"Baruch",LJE:"Letter of Jeremiah",S3Y:"Song of the Three",SUS:"Susanna",BEL:"Bel and the Dragon",MAN:"Prayer of Manasseh","1ES":"1 Esdras","2ES":"2 Esdras","1MA":"1 Maccabees","2MA":"2 Maccabees","3MA":"3 Maccabees","4MA":"4 Maccabees",PS2:"Psalm 151",DAG:"Daniel (Greek)",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
+      const bookNames={GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Songs",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
       const CANONICAL_BOOKS=Object.keys(bookNames);
       function bookLabel(code){
         const key=String(code||"").trim().toUpperCase();
@@ -999,7 +999,7 @@
       }
       function parseUSFM(raw){
         const out=[];let book="",chapter=0,verse=0,buf="";
-        const flush=()=>{const text=cleanUSFMText(buf);if(book&&chapter&&verse&&text)out.push({id:book+"."+chapter+"."+verse,book,chapter,verse,text});buf="";};
+        const flush=()=>{const text=cleanUSFMText(buf);if(book&&bookNames[book]&&chapter&&verse&&text)out.push({id:book+"."+chapter+"."+verse,book,chapter,verse,text});buf="";};
         const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/);
         for(const line of lines){const m=line.match(/^\\([a-z0-9]+\*?)\s*(.*)$/i);if(!m){if(verse)buf+=" "+line;continue;}
           const tag=m[1],rest=m[2]||"";
@@ -1042,8 +1042,7 @@
         return allVerses;
       }
       function rebuildIndex(all){
-        // Only books present in the app's named book list are indexed, so unknown
-        // codes cannot appear in the book selector, navigation, or search results.
+        // Only the 66 regular Bible books are indexed, stored, searched, or shown.
         bookOrder=[...new Set(all.map(v=>v.book))].filter(b=>bookNames[b]).sort((a,b)=>CANONICAL_BOOKS.indexOf(a)-CANONICAL_BOOKS.indexOf(b));
         bookChapters={};flatChapters=[];
         for(const b of bookOrder){
@@ -1261,7 +1260,15 @@
         if(activePanel==="history")renderHistory();
       }
       async function populate(){
-        const all=await getAll(true);rebuildIndex(all);
+        let all=await getAll(true);
+        // Remove any deuterocanonical or unknown books left by an earlier import.
+        const extras=all.filter(v=>!bookNames[v.book]);
+        if(extras.length){
+          await tx("readwrite",st=>{extras.forEach(v=>st.delete(v.id));});
+          all=all.filter(v=>bookNames[v.book]);
+          allVerses=all;
+        }
+        rebuildIndex(all);
         const sel=$("bible-book");sel.innerHTML="";
         bookOrder.forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=bookLabel(b);sel.append(o);});
         const hasBooks=bookOrder.length>0;
@@ -1300,7 +1307,7 @@
         const files=[...e.target.files];if(!files.length)return;
         stopReadAloud(true);
         try{
-          let parsed=[],sourceCount=0;
+          let parsed=[];
           if(files.length===1&&/\.zip$/i.test(files[0].name)){
             status("Opening Bible ZIP…");
             const JSZip=await ensureZipLibrary();
@@ -1311,18 +1318,19 @@
               parsed=parsed.concat(parseUSFM(await entries[i].async("string")));
               if(i%8===0||i===entries.length-1)status("Extracting Scripture… "+Math.round((i+1)/entries.length*100)+"%");
             }
-            sourceCount=entries.length;
           }else{
             status("Reading "+files.length+" file(s)…");
-            for(const f of files){parsed=parsed.concat(parseUSFM(await f.text()));sourceCount++;}
+            for(const f of files)parsed=parsed.concat(parseUSFM(await f.text()));
           }
-          if(parsed.length<20000)throw new Error("The selected file did not contain a complete Bible (only "+parsed.length.toLocaleString()+" verses were recognized). Choose the engwebp_usfm.zip file or its USFM contents.");
+          parsed=parsed.filter(v=>bookNames[v.book]);
+          if(parsed.length<20000)throw new Error("The selected file did not contain a complete 66-book Bible (only "+parsed.length.toLocaleString()+" verses were recognized). Choose the engwebp_usfm.zip file or its USFM contents.");
+          const bookCount=new Set(parsed.map(v=>v.book)).size;
           db=db||await openDB();
           await tx("readwrite",st=>{st.clear();parsed.forEach(v=>st.put(v));});
           allVerses=null;
           await populate();
           status("WEB Bible ready · saved on this device");
-          alert("Imported "+parsed.length.toLocaleString()+" verses from "+sourceCount+" Scripture files. Your Bible is now stored on this device.");
+          alert("Imported "+parsed.length.toLocaleString()+" verses from "+bookCount+" Scripture books. Your Bible is now stored on this device.");
         }catch(err){
           console.error(err);status("Import failed");
           alert("Could not import the Bible: "+err.message);
@@ -1330,7 +1338,7 @@
       });
       function parseBookReference(query){
         const q=query.trim().replace(/\s+/g," ");if(!q)return null;
-        const aliases={PSA:["Psalms","Psalm"],SNG:["Song of Songs","Song of Solomon"],TOB:["Tobit","Tobias"],JDT:["Judith"],ESG:["Esther (Greek)","Greek Esther","Additions to Esther"],WIS:["Wisdom of Solomon","Wisdom"],SIR:["Sirach","Ecclesiasticus","Wisdom of Jesus Son of Sirach"],BAR:["Baruch"],LJE:["Letter of Jeremiah","Epistle of Jeremiah"],S3Y:["Song of the Three","Song of the Three Holy Children","Song of Three"],SUS:["Susanna"],BEL:["Bel and the Dragon","Bel"],MAN:["Prayer of Manasseh","Manasseh"],"1ES":["1 Esdras","First Esdras"],"2ES":["2 Esdras","Second Esdras"],"1MA":["1 Maccabees","First Maccabees"],"2MA":["2 Maccabees","Second Maccabees"],"3MA":["3 Maccabees","Third Maccabees"],"4MA":["4 Maccabees","Fourth Maccabees"],PS2:["Psalm 151","Psalm 151 (Greek)"],DAG:["Daniel (Greek)","Greek Daniel"]};
+        const aliases={PSA:["Psalms","Psalm"],SNG:["Song of Songs","Song of Solomon"]};
         const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
         for(const b of bookOrder){
           const names=aliases[b]||(bookNames[b]?[bookLabel(b)]:[bookLabel(b),b]);
@@ -1524,7 +1532,7 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
       const SOURCE_LABELS = {bible_passage:"Bible passage supplied",transcript:"Sermon transcript / notes",youtube_link:"YouTube link supplied"};
 
       // Book names let us split "John 15:1-5 ..." into a scripture_reference plus source_text.
-      const BIBLE_BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalm","Psalms","Proverbs","Ecclesiastes","Song of Songs","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Tobit","Judith","Wisdom of Solomon","Sirach","Baruch","Letter of Jeremiah","Song of the Three","Susanna","Bel and the Dragon","Prayer of Manasseh","1 Esdras","2 Esdras","1 Maccabees","2 Maccabees","3 Maccabees","4 Maccabees","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+      const BIBLE_BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalm","Psalms","Proverbs","Ecclesiastes","Song of Songs","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
       const BOOK_NAMES_PATTERN = BIBLE_BOOKS.slice().sort((a,b)=>b.length-a.length).map(name=>name.replace(/ /g,"\\s+")).join("|");
       const BOOK_REFERENCE = new RegExp("^\\s*(" + BOOK_NAMES_PATTERN + ")\\s+(\\d{1,3}(?::\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)?)","i");
       const BOOK_REFERENCE_ANYWHERE = new RegExp("(" + BOOK_NAMES_PATTERN + ")\\s+(\\d{1,3}(?::\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)?)","i");
@@ -1537,11 +1545,7 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         "matthew":"MAT","mark":"MRK","luke":"LUK","john":"JHN","acts":"ACT","romans":"ROM","1 corinthians":"1CO","2 corinthians":"2CO",
         "galatians":"GAL","ephesians":"EPH","philippians":"PHP","colossians":"COL","1 thessalonians":"1TH","2 thessalonians":"2TH",
         "1 timothy":"1TI","2 timothy":"2TI","titus":"TIT","philemon":"PHM","hebrews":"HEB","james":"JAS","1 peter":"1PE","2 peter":"2PE",
-        "1 john":"1JN","2 john":"2JN","3 john":"3JN","jude":"JUD","revelation":"REV",
-        "tobit":"TOB","tobias":"TOB","judith":"JDT","wisdom of solomon":"WIS","wisdom":"WIS","sirach":"SIR","ecclesiasticus":"SIR",
-        "baruch":"BAR","letter of jeremiah":"LJE","song of the three":"S3Y","song of the three holy children":"S3Y","susanna":"SUS",
-        "bel and the dragon":"BEL","bel":"BEL","prayer of manasseh":"MAN","1 esdras":"1ES","2 esdras":"2ES",
-        "1 maccabees":"1MA","2 maccabees":"2MA","3 maccabees":"3MA","4 maccabees":"4MA"
+        "1 john":"1JN","2 john":"2JN","3 john":"3JN","jude":"JUD","revelation":"REV"
       };
       const VERSE_SIGNALS = [/\bi am\b/i,/\babid(?:e|es|ing|ed)\b/i,/\bremain(?:s|ing|ed)?\b/i,/\blov(?:e|es|ed|ing)\b/i,/\bbeliev(?:e|es|ed|ing)\b/i,/\btrust(?:s|ed|ing)?\b/i,/\bpeace(?:ful)?\b/i,/\blife\b/i,/\blight\b/i,/\btruth\b/i,/\bhope\b/i,/\bgrace\b/i,/\bmercy\b/i,/\bsalvation\b/i,/\bfear not\b/i,/\bdo not be afraid\b/i,/\bfollow me\b/i,/\bcome to me\b/i,/\bvine\b/i,/\bbranch(?:es)?\b/i,/\bfruit(?:ful)?\b/i,/\bshepherd\b/i,/\bin the beginning\b/i,/\bcreated\b/i,/\bword of god\b/i,/\bgood news\b/i,/\bgospel\b/i,/\bkingdom of god\b/i,/\beternal life\b/i,/\brejoice\b/i,/\bpray(?:er|ing|ed)?\b/i,/\bforgiv(?:e|es|en|ing|eness)\b/i];
 
