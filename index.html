@@ -180,6 +180,14 @@
     .dimension-tag{display:inline-block;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:900;letter-spacing:.08em;margin-bottom:7px}
     .tag-up{background:#e8f1e2;color:#426b45}.tag-in{background:#f2eadb;color:#756044}.tag-out{background:#e1edf0;color:#426a72}
     .leader-message{white-space:pre-wrap;background:#f5f8ef;border:1px solid #e1eadb;border-radius:15px;padding:15px;color:#536b50;font-size:13px;line-height:1.65}
+    .leader-memory{margin:0 0 14px;padding:17px 20px 15px;border-radius:18px;background:linear-gradient(135deg,#f2f7ea 0%,#fbf7ec 100%);border:1px solid #dfe8d3;box-shadow:0 4px 14px rgba(82,123,86,.06)}
+    .leader-memory[hidden]{display:none}
+    .leader-memory-kicker{display:flex;align-items:center;gap:7px;margin:0 0 8px;font:900 10px/1.3 "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#5e7f5a}
+    .leader-memory-kicker:before{content:"✦";font-size:12px;letter-spacing:0}
+    .leader-memory-text{margin:0;font:600 clamp(17px,2.4vw,21px)/1.6 Georgia,"Times New Roman",serif;color:#334b37}
+    .leader-memory-text.is-ref-only{font:900 clamp(18px,2.4vw,22px)/1.35 "Nunito",sans-serif;color:#405c43}
+    .leader-memory-ref{margin:9px 0 0;font:800 12px/1.4 "DM Sans",sans-serif;letter-spacing:.02em;color:#6d8068}
+    .leader-memory-ref[hidden]{display:none}
     .saved-guide{border-top:1px solid #e6eadf;padding:12px 0}.saved-guide button{border:0;background:none;color:#496b50;text-decoration:underline;font:inherit;cursor:pointer}
     @media(max-width:480px){.lb-tab{padding:10px 4px}.lb-tab span{font-size:13px}.lb-tab small{font-size:9px}.leader-form,.leader-output{padding:17px}}
 
@@ -273,6 +281,8 @@
       .leader-step h3 { font-size: 14px; }
       .leader-step p, .leader-step ul { font-size: 12px; }
       .leader-message { padding: 12px; font-size: 12px; }
+      .leader-memory { padding: 14px 15px 13px; border-radius: 15px; }
+      .leader-memory-text { font-size: 17px; }
       .pathway-hero { padding: 17px; }
       .pathway-grid { grid-template-columns: minmax(0,1fr); }
       /* Compact controls, while preserving comfortable touch targets. */
@@ -425,6 +435,8 @@
     .presentation-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:#dcebcf;font-size:17px}
     .presentation-sub{font:700 10px "DM Sans",sans-serif;letter-spacing:1.5px;color:#9aa58e}
     .presentation-top-actions{display:flex;align-items:center;gap:20px;color:#899486;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+    .presentation-save-btn{border:1px solid #dfe6d6;background:#fffdf7;color:#527b56;border-radius:999px;height:38px;padding:0 14px;font:800 11px "DM Sans",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 14px #5266420c;transition:background .2s,border-color .2s}
+    .presentation-save-btn:hover{background:#f3f8ec;border-color:#cbdcc2}
     .presentation-icon-btn,.presentation-buttons button{border:1px solid #dfe6d6;background:#fffdf7;color:#527b56;border-radius:50%;width:44px;height:44px;font-size:25px;cursor:pointer;box-shadow:0 4px 14px #5266420c}
     .presentation-slide{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(22px,5vh,64px) 2vw;text-align:center}
     .pres-content{width:min(1100px,100%);max-height:100%;overflow:auto;margin:auto;animation:pres-in .35s ease both}
@@ -446,7 +458,7 @@
     .presentation-buttons{display:flex;gap:10px}
     .presentation-buttons button{font-size:22px}
     .presentation-buttons button:disabled{opacity:.35;cursor:not-allowed}
-    @media(max-width:650px){.presentation{padding:16px 18px 20px}.presentation-sub,.presentation-hint{display:none}.presentation-slide{padding:18px 0}.presentation-top{gap:8px}.pres-list li{padding:12px 14px 12px 42px}.pres-list li:before{left:14px;top:13px}.presentation-controls{justify-content:flex-end}}
+    @media(max-width:650px){.presentation{padding:16px 18px 20px}.presentation-sub,.presentation-hint{display:none}.presentation-slide{padding:18px 0}.presentation-top{gap:8px}.presentation-top-actions{gap:8px}.presentation-save-btn{padding:0 10px;font-size:10px}.pres-list li{padding:12px 14px 12px 42px}.pres-list li:before{left:14px;top:13px}.presentation-controls{justify-content:flex-end}}
     @media(prefers-reduced-motion:reduce){.pres-content{animation:none}.presentation-progress span{transition:none}}
     @media print{.presentation{display:none!important}}
 
@@ -634,13 +646,18 @@
    <section id="leader-result" class="leader-output" hidden aria-live="polite">
     <h2>Your 45-minute group guide</h2><div class="leader-meta" id="guide-meta"></div>
     <div class="leader-message" id="guide-big-idea" hidden></div>
+    <div class="leader-memory" id="guide-memory" hidden>
+     <p class="leader-memory-kicker">Key verse to memorize</p>
+     <blockquote class="leader-memory-text" id="guide-memory-text"></blockquote>
+     <p class="leader-memory-ref" id="guide-memory-ref"></p>
+    </div>
     <div class="leader-message" id="guide-source-context"></div>
     <div class="leader-timeline" id="guide-timeline"></div>
     <div class="leader-timeline" id="guide-questions" hidden></div>
     <h2>Mid-week check-in</h2><p class="muted">A gentle message to help the conversation continue beyond group night.</p>
     <div id="midweek-message" class="leader-message"></div>
     <div class="leader-timeline" id="guide-extras" hidden></div>
-    <div class="leader-actions"><button id="copy-guide" class="leader-secondary" type="button">Copy discussion guide</button><button id="copy-midweek" class="leader-primary" type="button">Copy mid-week message</button><button id="save-guide" class="leader-secondary" type="button">Save on this device</button><button id="print-guide" class="leader-secondary" type="button">Print guide</button><button id="present-guide" class="leader-primary" type="button">▶ Present on TV</button></div>
+    <div class="leader-actions"><button id="copy-guide" class="leader-secondary" type="button">Copy discussion guide</button><button id="copy-midweek" class="leader-primary" type="button">Copy mid-week message</button><button id="save-guide" class="leader-secondary" type="button">Save on this device</button><button id="print-guide" class="leader-secondary" type="button">Print guide</button><button id="save-presentation" class="leader-secondary" type="button">Save TV presentation</button><button id="present-guide" class="leader-primary" type="button">▶ Present on TV</button></div>
     <p class="leader-note" id="leader-feedback" role="status"></p>
    </section>
    <section class="leader-form"><h2 class="panel-title">Saved guides on this device</h2><div id="saved-guides"><p class="muted">Your saved guides will appear here.</p></div><p class="leader-note">Saved guides stay in this browser only. They are not synced or shared with your group.</p></section>
@@ -648,7 +665,7 @@
    <section id="presentation" class="presentation" hidden aria-label="Guide presentation">
     <div class="presentation-top">
      <div class="presentation-brand"><span class="presentation-mark">✦</span> LITTLE BRANCH <span class="presentation-sub">· GROUP GUIDE</span></div>
-     <div class="presentation-top-actions"><span id="presentation-counter">1 / 1</span><button id="presentation-close" class="presentation-icon-btn" type="button" aria-label="Close presentation">×</button></div>
+     <div class="presentation-top-actions"><button id="presentation-save" class="presentation-save-btn" type="button" aria-label="Save presentation" title="Save this presentation as a standalone HTML file">Save</button><span id="presentation-counter">1 / 1</span><button id="presentation-close" class="presentation-icon-btn" type="button" aria-label="Close presentation">×</button></div>
     </div>
     <main id="presentation-slide" class="presentation-slide" aria-live="polite"></main>
     <div class="presentation-bottom">
@@ -942,7 +959,12 @@
     (() => {
       const $ = id => document.getElementById(id);
       const DB_NAME="littleBranchWEBBible", STORE="verses", VERSION=1;
-      const bookNames={GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Songs",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
+      const bookNames={GEN:"Genesis",EXO:"Exodus",LEV:"Leviticus",NUM:"Numbers",DEU:"Deuteronomy",JOS:"Joshua",JDG:"Judges",RUT:"Ruth","1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Kings","2KI":"2 Kings","1CH":"1 Chronicles","2CH":"2 Chronicles",EZR:"Ezra",NEH:"Nehemiah",EST:"Esther",JOB:"Job",PSA:"Psalms",PRO:"Proverbs",ECC:"Ecclesiastes",SNG:"Song of Songs",ISA:"Isaiah",JER:"Jeremiah",LAM:"Lamentations",EZK:"Ezekiel",DAN:"Daniel",HOS:"Hosea",JOL:"Joel",AMO:"Amos",OBA:"Obadiah",JON:"Jonah",MIC:"Micah",NAM:"Nahum",HAB:"Habakkuk",ZEP:"Zephaniah",HAG:"Haggai",ZEC:"Zechariah",MAL:"Malachi",TOB:"Tobit",JDT:"Judith",ESG:"Esther (Greek)",WIS:"Wisdom of Solomon",SIR:"Sirach",BAR:"Baruch",LJE:"Letter of Jeremiah",S3Y:"Song of the Three",SUS:"Susanna",BEL:"Bel and the Dragon",MAN:"Prayer of Manasseh","1ES":"1 Esdras","2ES":"2 Esdras","1MA":"1 Maccabees","2MA":"2 Maccabees","3MA":"3 Maccabees","4MA":"4 Maccabees",PS2:"Psalm 151",DAG:"Daniel (Greek)",MAT:"Matthew",MRK:"Mark",LUK:"Luke",JHN:"John",ACT:"Acts",ROM:"Romans","1CO":"1 Corinthians","2CO":"2 Corinthians",GAL:"Galatians",EPH:"Ephesians",PHP:"Philippians",COL:"Colossians","1TH":"1 Thessalonians","2TH":"2 Thessalonians","1TI":"1 Timothy","2TI":"2 Timothy",TIT:"Titus",PHM:"Philemon",HEB:"Hebrews",JAS:"James","1PE":"1 Peter","2PE":"2 Peter","1JN":"1 John","2JN":"2 John","3JN":"3 John",JUD:"Jude",REV:"Revelation"};
+      const CANONICAL_BOOKS=Object.keys(bookNames);
+      function bookLabel(code){
+        const key=String(code||"").trim().toUpperCase();
+        return bookNames[key]||key||"Bible";
+      }
       const PREFS_KEY="littleBranchBiblePrefs", LAST_KEY="littleBranchBibleLast", HISTORY_KEY="littleBranchBibleHistory", HIGHLIGHTS_KEY="littleBranchBibleHighlights";
       const DEFAULT_PREFS={fontSize:17,lineHeight:1.75,fontFamily:"serif",theme:"cream"};
       const FONTS={serif:'Georgia,"Times New Roman",serif',sans:"'DM Sans',Arial,sans-serif",classic:'"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif'};
@@ -1020,7 +1042,9 @@
         return allVerses;
       }
       function rebuildIndex(all){
-        bookOrder=[...new Set(all.map(v=>v.book))].filter(b=>bookNames[b]).sort((a,b)=>Object.keys(bookNames).indexOf(a)-Object.keys(bookNames).indexOf(b));
+        // Only books present in the app's named book list are indexed, so unknown
+        // codes cannot appear in the book selector, navigation, or search results.
+        bookOrder=[...new Set(all.map(v=>v.book))].filter(b=>bookNames[b]).sort((a,b)=>CANONICAL_BOOKS.indexOf(a)-CANONICAL_BOOKS.indexOf(b));
         bookChapters={};flatChapters=[];
         for(const b of bookOrder){
           const nums=[...new Set(all.filter(v=>v.book===b).map(v=>v.chapter))].sort((a,c)=>a-c);
@@ -1028,12 +1052,12 @@
         }
       }
       function passageLabel(c=current){
-        if(!c||!c.book||!bookNames[c.book])return "Scripture";
+        if(!c||!c.book)return "Scripture";
         const showRange=c.start>1||c.end<(c.maxVerse||c.end);
         const range=showRange?(c.start===c.end?":"+c.start:":"+c.start+"–"+c.end):"";
-        return bookNames[c.book]+" "+c.chapter+range;
+        return bookLabel(c.book)+" "+c.chapter+range;
       }
-      function reflectionRef(c=current){return c.book?bookNames[c.book]+" "+c.chapter+":"+c.start+"–"+c.end:"Bible reflection";}
+      function reflectionRef(c=current){return c.book?bookLabel(c.book)+" "+c.chapter+":"+c.start+"–"+c.end:"Bible reflection";}
       function readHighlights(){const h=readJSON(HIGHLIGHTS_KEY,{});return h&&typeof h==="object"&&!Array.isArray(h)?h:{};}
       function highlightColor(hl){return hl&&HIGHLIGHT_COLORS.includes(hl.color)?hl.color:"yellow";}
       function syncHighlightDisplay(){
@@ -1046,7 +1070,7 @@
         });
       }
       function setVerseHighlight(v,color){
-        const name=HIGHLIGHT_COLORS.includes(color)?color:"yellow",ref=bookNames[v.book]+" "+v.chapter+":"+v.verse;
+        const name=HIGHLIGHT_COLORS.includes(color)?color:"yellow",ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse;
         const highlights=readHighlights(),existing=highlights[v.id]||{};
         highlights[v.id]={...existing,book:v.book,chapter:v.chapter,verse:v.verse,text:v.text,color:name,added:existing.added||Date.now()};
         writeJSON(HIGHLIGHTS_KEY,highlights);
@@ -1060,12 +1084,12 @@
         delete highlights[v.id];writeJSON(HIGHLIGHTS_KEY,highlights);
         syncHighlightDisplay();
         if(activePanel==="highlights")renderHighlights();
-        readerMessage("Highlight removed from "+bookNames[v.book]+" "+v.chapter+":"+v.verse+".");
+        readerMessage("Highlight removed from "+bookLabel(v.book)+" "+v.chapter+":"+v.verse+".");
       }
-      function versePlainText(v){return bookNames[v.book]+" "+v.chapter+":"+v.verse+"\n\n"+v.text+"\n\nWorld English Bible (WEB)";}
+      function versePlainText(v){return bookLabel(v.book)+" "+v.chapter+":"+v.verse+"\n\n"+v.text+"\n\nWorld English Bible (WEB)";}
       function openVersePopup(v,trigger){
         popupVerse=v;popupReturnFocus=trigger||document.activeElement;
-        const highlights=readHighlights(),hl=highlights[v.id],ref=bookNames[v.book]+" "+v.chapter+":"+v.verse;
+        const highlights=readHighlights(),hl=highlights[v.id],ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse;
         $("verse-popup-ref").textContent=ref;
         $("verse-popup-text").textContent=v.text;
         document.querySelectorAll("#verse-popup-colors .verse-color-btn").forEach(btn=>btn.setAttribute("aria-pressed",String(!!hl&&btn.dataset.color===highlightColor(hl))));
@@ -1087,7 +1111,7 @@
       }
       async function shareVerseFromPopup(){
         if(!popupVerse)return;
-        const text=versePlainText(popupVerse),ref=bookNames[popupVerse.book]+" "+popupVerse.chapter+":"+popupVerse.verse;
+        const text=versePlainText(popupVerse),ref=bookLabel(popupVerse.book)+" "+popupVerse.chapter+":"+popupVerse.verse;
         if(navigator.share){
           try{await navigator.share({title:ref+" · World English Bible",text});readerMessage("Verse shared.");closeVersePopup();return;}
           catch(e){if(e&&e.name==="AbortError")return;}
@@ -1110,7 +1134,7 @@
         const highlights=readHighlights();
         verses.forEach(v=>{
           const p=document.createElement("p"),n=document.createElement("button");
-          const ref=bookNames[v.book]+" "+v.chapter+":"+v.verse,hl=highlights[v.id],on=!!hl,color=highlightColor(hl);
+          const ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse,hl=highlights[v.id],on=!!hl,color=highlightColor(hl);
           p.dataset.id=v.id;p.dataset.ref=ref;
           n.type="button";n.className="verse-num";n.textContent=v.verse;
           n.setAttribute("aria-haspopup","dialog");
@@ -1229,7 +1253,7 @@
         await showPassage();
       }
       async function openPassage(book,chapter,start,end){
-        if(!bookOrder.includes(book)||!bookNames[book])return;
+        if(!bookOrder.includes(book))return;
         stopReadAloud(true);
         $("bible-book").value=book;
         await fillChapters(chapter,start??1,end??999);
@@ -1239,7 +1263,7 @@
       async function populate(){
         const all=await getAll(true);rebuildIndex(all);
         const sel=$("bible-book");sel.innerHTML="";
-        bookOrder.forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=bookNames[b];sel.append(o);});
+        bookOrder.forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=bookLabel(b);sel.append(o);});
         const hasBooks=bookOrder.length>0;
         ["bible-book","bible-chapter","bible-start","bible-end","bible-open","bible-search","bible-search-btn"].forEach(id=>$(id).disabled=!hasBooks);
         if(!hasBooks){updateReaderControls();status("No Bible imported yet");return;}
@@ -1306,10 +1330,10 @@
       });
       function parseBookReference(query){
         const q=query.trim().replace(/\s+/g," ");if(!q)return null;
-        const aliases={PSA:["Psalms","Psalm"],SNG:["Song of Songs","Song of Solomon"]};
+        const aliases={PSA:["Psalms","Psalm"],SNG:["Song of Songs","Song of Solomon"],TOB:["Tobit","Tobias"],JDT:["Judith"],ESG:["Esther (Greek)","Greek Esther","Additions to Esther"],WIS:["Wisdom of Solomon","Wisdom"],SIR:["Sirach","Ecclesiasticus","Wisdom of Jesus Son of Sirach"],BAR:["Baruch"],LJE:["Letter of Jeremiah","Epistle of Jeremiah"],S3Y:["Song of the Three","Song of the Three Holy Children","Song of Three"],SUS:["Susanna"],BEL:["Bel and the Dragon","Bel"],MAN:["Prayer of Manasseh","Manasseh"],"1ES":["1 Esdras","First Esdras"],"2ES":["2 Esdras","Second Esdras"],"1MA":["1 Maccabees","First Maccabees"],"2MA":["2 Maccabees","Second Maccabees"],"3MA":["3 Maccabees","Third Maccabees"],"4MA":["4 Maccabees","Fourth Maccabees"],PS2:["Psalm 151","Psalm 151 (Greek)"],DAG:["Daniel (Greek)","Greek Daniel"]};
         const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
         for(const b of bookOrder){
-          const names=aliases[b]||[bookNames[b]];
+          const names=aliases[b]||(bookNames[b]?[bookLabel(b)]:[bookLabel(b),b]);
           for(const name of names){
             const m=q.match(new RegExp("^"+escape(name)+"\\s+(\\d{1,3})(?:\\s*:\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?)?$","i"));
             if(m){
@@ -1333,7 +1357,7 @@
           box.append(b);return;
         }
         const q=raw.toLowerCase();
-        const hits=all.filter(v=>v.text.toLowerCase().includes(q));
+        const hits=all.filter(v=>bookNames[v.book]&&typeof v.text==="string"&&v.text.toLowerCase().includes(q));
         if(!hits.length){box.textContent="No matching verses found.";return;}
         const order=new Map(bookOrder.map((b,i)=>[b,i]));
         hits.sort((a,b)=>{const ao=order.has(a.book)?order.get(a.book):999,bo=order.has(b.book)?order.get(b.book):999;return ao-bo||a.chapter-b.chapter||a.verse-b.verse;});
@@ -1343,7 +1367,7 @@
         box.append(count);
         shown.forEach(v=>{
           const b=document.createElement("button");b.type="button";b.className="bible-result";
-          const small=document.createElement("small");small.textContent=bookNames[v.book]+" "+v.chapter+":"+v.verse;
+          const small=document.createElement("small");small.textContent=bookLabel(v.book)+" "+v.chapter+":"+v.verse;
           b.append(small,document.createTextNode(v.text));
           b.addEventListener("click",()=>openPassage(v.book,v.chapter,v.verse,v.verse));
           box.append(b);
@@ -1414,7 +1438,7 @@
         const list=Object.entries(highlights).filter(([id,v])=>v&&bookNames[v.book]&&v.chapter&&v.verse).sort((a,b)=>(b[1].added||0)-(a[1].added||0));
         renderPassageList({
           panel:"highlights",heading:"Your verse highlights · tap to open",emptyText:"No highlights yet. Tap a verse while reading to choose a highlight color.",
-          items:list.map(([id,v])=>{const ref=bookNames[v.book]+" "+v.chapter+":"+v.verse,text=v.text||"";return {id,v,canOpen:true,label:ref,hlColor:highlightColor(v),text:text.length>140?text.slice(0,137)+"…":(text||"Open verse")};}),
+          items:list.map(([id,v])=>{const ref=bookLabel(v.book)+" "+v.chapter+":"+v.verse,text=v.text||"";return {id,v,canOpen:true,label:ref,hlColor:highlightColor(v),text:text.length>140?text.slice(0,137)+"…":(text||"Open verse")};}),
           open:entry=>openPassage(entry.v.book,entry.v.chapter,entry.v.verse,entry.v.verse),
           remove:entry=>{const latest=readHighlights();delete latest[entry.id];writeJSON(HIGHLIGHTS_KEY,latest);syncHighlightDisplay();renderHighlights();status("Highlight removed");},
           removeLabel:"Remove"
@@ -1500,8 +1524,26 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
       const SOURCE_LABELS = {bible_passage:"Bible passage supplied",transcript:"Sermon transcript / notes",youtube_link:"YouTube link supplied"};
 
       // Book names let us split "John 15:1-5 ..." into a scripture_reference plus source_text.
-      const BIBLE_BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalm","Psalms","Proverbs","Ecclesiastes","Song of Songs","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
-      const BOOK_REFERENCE = new RegExp("^\\s*(" + BIBLE_BOOKS.slice().sort((a,b)=>b.length-a.length).map(name=>name.replace(/ /g,"\\s+")).join("|") + ")\\s+(\\d{1,3}(?::\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)?)","i");
+      const BIBLE_BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalm","Psalms","Proverbs","Ecclesiastes","Song of Songs","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Tobit","Judith","Wisdom of Solomon","Sirach","Baruch","Letter of Jeremiah","Song of the Three","Susanna","Bel and the Dragon","Prayer of Manasseh","1 Esdras","2 Esdras","1 Maccabees","2 Maccabees","3 Maccabees","4 Maccabees","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+      const BOOK_NAMES_PATTERN = BIBLE_BOOKS.slice().sort((a,b)=>b.length-a.length).map(name=>name.replace(/ /g,"\\s+")).join("|");
+      const BOOK_REFERENCE = new RegExp("^\\s*(" + BOOK_NAMES_PATTERN + ")\\s+(\\d{1,3}(?::\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)?)","i");
+      const BOOK_REFERENCE_ANYWHERE = new RegExp("(" + BOOK_NAMES_PATTERN + ")\\s+(\\d{1,3}(?::\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)?)","i");
+      const BOOK_CODES = {
+        "genesis":"GEN","exodus":"EXO","leviticus":"LEV","numbers":"NUM","deuteronomy":"DEU","joshua":"JOS","judges":"JDG","ruth":"RUT",
+        "1 samuel":"1SA","2 samuel":"2SA","1 kings":"1KI","2 kings":"2KI","1 chronicles":"1CH","2 chronicles":"2CH","ezra":"EZR","nehemiah":"NEH",
+        "esther":"EST","job":"JOB","psalm":"PSA","psalms":"PSA","proverbs":"PRO","ecclesiastes":"ECC","song of songs":"SNG","song of solomon":"SNG",
+        "isaiah":"ISA","jeremiah":"JER","lamentations":"LAM","ezekiel":"EZK","daniel":"DAN","hosea":"HOS","joel":"JOL","amos":"AMO","obadiah":"OBA",
+        "jonah":"JON","micah":"MIC","nahum":"NAM","habakkuk":"HAB","zephaniah":"ZEP","haggai":"HAG","zechariah":"ZEC","malachi":"MAL",
+        "matthew":"MAT","mark":"MRK","luke":"LUK","john":"JHN","acts":"ACT","romans":"ROM","1 corinthians":"1CO","2 corinthians":"2CO",
+        "galatians":"GAL","ephesians":"EPH","philippians":"PHP","colossians":"COL","1 thessalonians":"1TH","2 thessalonians":"2TH",
+        "1 timothy":"1TI","2 timothy":"2TI","titus":"TIT","philemon":"PHM","hebrews":"HEB","james":"JAS","1 peter":"1PE","2 peter":"2PE",
+        "1 john":"1JN","2 john":"2JN","3 john":"3JN","jude":"JUD","revelation":"REV",
+        "tobit":"TOB","tobias":"TOB","judith":"JDT","wisdom of solomon":"WIS","wisdom":"WIS","sirach":"SIR","ecclesiasticus":"SIR",
+        "baruch":"BAR","letter of jeremiah":"LJE","song of the three":"S3Y","song of the three holy children":"S3Y","susanna":"SUS",
+        "bel and the dragon":"BEL","bel":"BEL","prayer of manasseh":"MAN","1 esdras":"1ES","2 esdras":"2ES",
+        "1 maccabees":"1MA","2 maccabees":"2MA","3 maccabees":"3MA","4 maccabees":"4MA"
+      };
+      const VERSE_SIGNALS = [/\bi am\b/i,/\babid(?:e|es|ing|ed)\b/i,/\bremain(?:s|ing|ed)?\b/i,/\blov(?:e|es|ed|ing)\b/i,/\bbeliev(?:e|es|ed|ing)\b/i,/\btrust(?:s|ed|ing)?\b/i,/\bpeace(?:ful)?\b/i,/\blife\b/i,/\blight\b/i,/\btruth\b/i,/\bhope\b/i,/\bgrace\b/i,/\bmercy\b/i,/\bsalvation\b/i,/\bfear not\b/i,/\bdo not be afraid\b/i,/\bfollow me\b/i,/\bcome to me\b/i,/\bvine\b/i,/\bbranch(?:es)?\b/i,/\bfruit(?:ful)?\b/i,/\bshepherd\b/i,/\bin the beginning\b/i,/\bcreated\b/i,/\bword of god\b/i,/\bgood news\b/i,/\bgospel\b/i,/\bkingdom of god\b/i,/\beternal life\b/i,/\brejoice\b/i,/\bpray(?:er|ing|ed)?\b/i,/\bforgiv(?:e|es|en|ing|eness)\b/i];
 
       let currentGuide = null;
       const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1516,6 +1558,111 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         const reference = match[0].replace(/\s+/g," ").trim();
         const rest = text.slice(match[0].length).replace(/^[\s—–:,\-]+/,"").trim();
         return {reference,rest};
+      }
+
+      // Key verse to memorize: use the model's selection when it provides one,
+      // verify its wording against the locally imported WEB Bible when available,
+      // and fall back to a reference from the passage when the backend is offline.
+      function findReferenceInText(text){
+        const match = String(text || "").match(BOOK_REFERENCE_ANYWHERE);
+        return match ? match[0].replace(/\s+/g," ").trim() : "";
+      }
+      function idbRequest(request){
+        return new Promise((resolve,reject)=>{
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("IndexedDB request failed"));
+        });
+      }
+      function parseVerseReference(reference){
+        const raw = String(reference || "").replace(/\s*\((?:WEB|World English Bible)\)\s*$/i,"").replace(/\s+/g," ").trim().replace(/[.,;:]+$/,"");
+        const match = raw.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d{1,3})(?:\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?)?$/);
+        if(!match) return null;
+        const book = BOOK_CODES[match[1].toLowerCase().trim()];
+        if(!book) return null;
+        const chapter = Number(match[2]);
+        if(!chapter) return null;
+        const hasVerse = !!match[3];
+        const start = hasVerse ? Number(match[3]) : 1;
+        const end = match[4] ? Number(match[4]) : start;
+        return {book,bookLabel:match[1].trim(),chapter,hasVerse,start:Math.max(1,start),end:Math.max(Math.max(1,start),end)};
+      }
+      function pickKeyVerse(list){
+        let best = list[0], bestScore = -1;
+        list.forEach(verse=>{
+          const text = String(verse.text || "");
+          let score = VERSE_SIGNALS.reduce((total,pattern)=>total + (pattern.test(text) ? 10 : 0),0);
+          if(text.length >= 45 && text.length <= 230) score += 2;
+          if(score > bestScore){bestScore = score; best = verse;}
+        });
+        return best;
+      }
+      async function getLocalKeyVerse(reference){
+        const parsed = parseVerseReference(reference);
+        if(!parsed || typeof indexedDB === "undefined") return null;
+        let database = null;
+        try{
+          if(typeof indexedDB.databases === "function"){
+            const databases = await indexedDB.databases();
+            if(!databases.some(entry=>entry.name === "littleBranchWEBBible")) return null;
+          }
+          database = await new Promise((resolve,reject)=>{
+            const request = indexedDB.open("littleBranchWEBBible");
+            request.onupgradeneeded = () => { try{request.transaction.abort();}catch(error){} };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error("Bible database unavailable"));
+            request.onblocked = () => reject(new Error("Bible database is busy"));
+          });
+          if(!database.objectStoreNames.contains("verses")){database.close();return null;}
+          const store = database.transaction("verses","readonly").objectStore("verses");
+          if(parsed.hasVerse && parsed.start === parsed.end){
+            const record = await idbRequest(store.get(parsed.book+"."+parsed.chapter+"."+parsed.start));
+            database.close();database = null;
+            if(!record || !record.text) return null;
+            return {reference:parsed.bookLabel+" "+parsed.chapter+":"+parsed.start,text:record.text};
+          }
+          const prefix = parsed.book+"."+parsed.chapter+".";
+          const chapterVerses = await idbRequest(store.getAll(IDBKeyRange.bound(prefix,prefix+"\uffff")));
+          database.close();database = null;
+          const rangeVerses = chapterVerses.filter(verse=>verse.verse >= parsed.start && verse.verse <= parsed.end).sort((a,b)=>a.verse-b.verse);
+          if(!rangeVerses.length) return null;
+          const chosen = pickKeyVerse(rangeVerses);
+          return {reference:parsed.bookLabel+" "+parsed.chapter+":"+chosen.verse,text:chosen.text};
+        }catch(error){
+          if(database){try{database.close();}catch(closeError){}}
+          return null;
+        }
+      }
+      function normalizeKeyVerse(value){
+        let reference = "", text = "";
+        if(value && typeof value === "object" && !Array.isArray(value)){
+          reference = String(value.reference ?? value.ref ?? "").trim();
+          text = String(value.text ?? value.verse_text ?? value.content ?? "").trim();
+        }else if(typeof value === "string"){
+          const raw = value.trim();
+          if(raw){
+            const split = raw.match(/^(.+?)\s+(?:—|–|-)\s+(.+)$/);
+            if(split){reference = split[1].trim(); text = split[2].replace(/^["“]|["”]$/g,"").trim();}
+            else if(parseVerseReference(raw)){reference = raw;}
+            else{text = raw;}
+          }
+        }
+        reference = reference.replace(/\s+/g," ");
+        return reference || text ? {reference,text} : null;
+      }
+      async function enrichKeyVerse(keyVerse){
+        const normalized = normalizeKeyVerse(keyVerse);
+        if(!normalized) return null;
+        const local = await getLocalKeyVerse(normalized.reference);
+        if(local) return {reference:local.reference,text:local.text};
+        return normalized;
+      }
+      function fallbackKeyVerse(guide,raw){
+        const scripture = Array.isArray(guide && guide.scripture) ? guide.scripture : [];
+        let reference = "";
+        for(const item of scripture){reference = findReferenceInText(item); if(reference) break;}
+        if(!reference) reference = findReferenceInText(raw);
+        if(!reference && guide && guide.source) reference = findReferenceInText(guide.source);
+        return reference ? {reference,text:""} : null;
       }
 
       // Build the exact payload the backend expects (see example-request.json).
@@ -1562,6 +1709,7 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         return {
           title:String(payload.title||"Small group guide"),
           bigIdea:payload.big_idea?String(payload.big_idea):"",
+          keyVerse:normalizeKeyVerse(payload.key_verse ?? payload.keyVerse ?? payload.memory_verse ?? payload.memoryVerse),
           scripture:asArray(payload.scripture),
           summary:payload.source_summary?String(payload.source_summary):"",
           steps:plan.length?plan:DEFAULT_STEPS,
@@ -1587,7 +1735,7 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         const isUrl = /^https?:\/\//i.test(raw);
         const title = raw.split(/\n|[.!?]/).map(x=>x.trim()).find(x=>x.length>2) || "Small group discussion";
         return {
-          title:title.slice(0,90),bigIdea:"",scripture:[],summary:"",steps:DEFAULT_STEPS,
+          title:title.slice(0,90),bigIdea:"",keyVerse:fallbackKeyVerse(null,raw),scripture:[],summary:"",steps:DEFAULT_STEPS,
           upQuestions:[],inQuestions:[],outQuestions:[],leaderNotes:[],closingPrayer:"",weeklyChallenge:"",
           message:FALLBACK_MESSAGE,sourceCautions:[],model:"",
           sourceLabel:type==="youtube"||isUrl?"YouTube link supplied":sourceLabelFor(type),
@@ -1617,6 +1765,23 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         if(!saved.length){host.innerHTML='<p class="muted">Your saved guides will appear here.</p>';return;}
         saved.slice().reverse().forEach((g,i)=>{const row=document.createElement("div");row.className="saved-guide";const b=document.createElement("button");b.type="button";b.textContent=g.title+" · "+g.date;b.addEventListener("click",()=>{currentGuide=g;showGuide(g);});row.append(b);host.append(row);});
       };
+      function renderKeyVerse(keyVerse){
+        const memory = $("guide-memory"), text = $("guide-memory-text"), ref = $("guide-memory-ref");
+        const value = normalizeKeyVerse(keyVerse);
+        const hasValue = !!(value && (value.text || value.reference));
+        memory.hidden = !hasValue;
+        text.classList.remove("is-ref-only");
+        ref.hidden = true;
+        ref.textContent = "";
+        if(!hasValue){text.textContent="";return;}
+        if(value.text){
+          text.textContent = "“"+value.text+"”";
+          if(value.reference){ref.hidden=false;ref.textContent="— "+value.reference;}
+        }else{
+          text.textContent = value.reference;
+          text.classList.add("is-ref-only");
+        }
+      }
       function showGuide(guide){
         currentGuide = guide;
         const steps = guide.steps && guide.steps.length ? guide.steps : DEFAULT_STEPS;
@@ -1626,6 +1791,7 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         const bigIdea = $("guide-big-idea");
         bigIdea.hidden = !guide.bigIdea;
         bigIdea.textContent = guide.bigIdea ? "Big idea: "+guide.bigIdea : "";
+        renderKeyVerse(guide.keyVerse);
         const sourceText = String(guide.source||"");
         const summary = guide.summary ? guide.summary+"\n\n" : "";
         const sourceLine = /^https?:\/\//i.test(sourceText) ? "Source link: "+sourceText : "Starting material: "+(sourceText.length>1200?sourceText.slice(0,1200)+"…":sourceText);
@@ -1670,12 +1836,17 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
             throw new Error(detail);
           }
           const data = await response.json();
-          showGuide(normalizeGuide(data,{raw,type,context}));
+          const guide = normalizeGuide(data,{raw,type,context});
+          if(!guide.keyVerse) guide.keyVerse = fallbackKeyVerse(guide,raw);
+          guide.keyVerse = await enrichKeyVerse(guide.keyVerse);
+          showGuide(guide);
           const seconds = Math.max(1,Math.round((Date.now()-started)/1000));
           $("leader-feedback").textContent = "Guide generated with "+(data.model||"the AI model")+" in "+seconds+"s. Read it prayerfully and adapt it to your group.";
         }catch(error){
           console.error(error);
-          showGuide(fallbackGuide(raw,type,context));
+          const starter = fallbackGuide(raw,type,context);
+          starter.keyVerse = await enrichKeyVerse(starter.keyVerse || fallbackKeyVerse(starter,raw));
+          showGuide(starter);
           $("leader-feedback").textContent = "Could not reach the AI backend ("+error.message+"). Showing a built-in starter guide instead. Start the backend at "+BACKEND_URL+" and try again.";
         }finally{
           button.disabled = false;
@@ -1688,6 +1859,11 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         const steps = g.steps && g.steps.length ? g.steps : DEFAULT_STEPS;
         const lines = ["LITTLE BRANCH · 45-MINUTE GROUP GUIDE",g.title,g.sourceLabel||""];
         if(g.bigIdea) lines.push("","BIG IDEA",g.bigIdea);
+        if(g.keyVerse&&(g.keyVerse.text||g.keyVerse.reference)){
+          lines.push("","KEY VERSE TO MEMORIZE");
+          if(g.keyVerse.text) lines.push("“"+g.keyVerse.text+"”");
+          if(g.keyVerse.reference) lines.push((g.keyVerse.text?"— ":"")+g.keyVerse.reference);
+        }
         if(g.summary) lines.push("","SOURCE SUMMARY",g.summary);
         steps.forEach(s=>lines.push("",`${s.time} — ${s.tag}: ${s.title}`,s.desc,...s.qs.map(q=>"• "+q)));
         const banks = [["UP QUESTIONS",g.upQuestions],["IN QUESTIONS",g.inQuestions],["OUT QUESTIONS",g.outQuestions]].filter(entry=>entry[1]&&entry[1].length);
@@ -1711,13 +1887,14 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         if(!printWindow){$("leader-feedback").textContent="Allow pop-ups to print this guide.";return;}
         const blocks = [
           guide.bigIdea?`<p><strong>Big idea:</strong> ${escapeHtml(guide.bigIdea)}</p>`:"",
+          guide.keyVerse&&(guide.keyVerse.text||guide.keyVerse.reference)?`<h2>Key verse to memorize</h2><blockquote><p>${guide.keyVerse.text?`“${escapeHtml(guide.keyVerse.text)}”`:""}${guide.keyVerse.reference?` <strong>— ${escapeHtml(guide.keyVerse.reference)}</strong>`:""}</p></blockquote>`:"",
           guide.summary?`<p>${escapeHtml(guide.summary)}</p>`:"",
           steps.map(s=>`<h2>${escapeHtml(s.time)} · ${escapeHtml(s.tag)}: ${escapeHtml(s.title)}</h2><p>${escapeHtml(s.desc)}</p>${s.qs.length?`<ul>${s.qs.map(q=>`<li>${escapeHtml(q)}</li>`).join("")}</ul>`:""}`).join(""),
           guide.closingPrayer?`<h2>Closing prayer</h2><p>${escapeHtml(guide.closingPrayer)}</p>`:"",
           guide.weeklyChallenge?`<h2>Weekly challenge</h2><p>${escapeHtml(guide.weeklyChallenge)}</p>`:"",
           guide.leaderNotes.length?`<h2>Leader notes</h2><ul>${guide.leaderNotes.map(n=>`<li>${escapeHtml(n)}</li>`).join("")}</ul>`:""
         ].join("");
-        printWindow.document.write(`<title>${escapeHtml(guide.title)}</title><style>body{font:15px Arial;max-width:760px;margin:35px auto;line-height:1.5;color:#263b2b}h1,h2{color:#405c43}li{margin:5px 0}</style><h1>${escapeHtml(guide.title)}</h1><p>Little Branch · ${escapeHtml(String(guide.duration||DURATION))}-minute group guide · UP / IN / OUT</p>${blocks}<h2>Mid-week check-in</h2><pre style="white-space:pre-wrap;font:inherit">${escapeHtml(guide.message||"")}</pre>`);
+        printWindow.document.write(`<title>${escapeHtml(guide.title)}</title><style>body{font:15px Arial;max-width:760px;margin:35px auto;line-height:1.5;color:#263b2b}h1,h2{color:#405c43}li{margin:5px 0}blockquote{margin:12px 0;padding:12px 16px;border-left:4px solid #83a078;background:#f5f8ef;border-radius:0 10px 10px 0;font-size:17px}blockquote p{margin:0}</style><h1>${escapeHtml(guide.title)}</h1><p>Little Branch · ${escapeHtml(String(guide.duration||DURATION))}-minute group guide · UP / IN / OUT</p>${blocks}<h2>Mid-week check-in</h2><pre style="white-space:pre-wrap;font:inherit">${escapeHtml(guide.message||"")}</pre>`);
         printWindow.document.close();
         printWindow.focus();
         printWindow.print();
@@ -1741,6 +1918,9 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         const slides=[];
         slides.push({kicker:"LITTLE BRANCH · GROWING TOGETHER",title:g.title||"Small Group Guide",body:"Abiding in Jesus. Growing together. Bearing fruit in the world.",accent:"A GUIDE FOR YOUR GROUP",cover:true});
         if(g.bigIdea) slides.push({kicker:"THE BIG IDEA",title:"What we're holding onto",body:g.bigIdea,accent:"REMEMBER THIS"});
+        const memory = g.keyVerse;
+        if(memory && memory.text) slides.push({kicker:"KEY VERSE TO MEMORIZE",title:memory.reference||"Hide this in your heart",body:memory.text,quote:true});
+        else if(memory && memory.reference) slides.push({kicker:"KEY VERSE TO MEMORIZE",title:"Hide this in your heart",body:memory.reference});
         if(g.summary) slides.push({kicker:"SETTING THE SCENE",title:"The story behind the conversation",body:g.summary});
         const source=String(g.source||"");
         if(source && !g.summary && !/^https?:\/\//i.test(source)) slides.push({kicker:"OUR STARTING POINT",title:"The passage & context",body:source.length>900?source.slice(0,900)+"…":source});
@@ -1757,20 +1937,15 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
         slides.push({kicker:"LITTLE BRANCH",title:"Go and bear fruit.",body:"Abide in Jesus. Grow in community. Love the world around you.",accent:"THANK YOU FOR GATHERING",closing:true});
         return slides;
       }
+      function slideHtml(slide){
+        if(slide.cover||slide.closing) return `<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-accent">${slideText(slide.accent)}</div><h1 class="pres-title">${slideText(slide.title)}</h1><p class="pres-body">${slideText(slide.body)}</p></div>`;
+        if(slide.items&&slide.items.length) return `<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-card"><span class="pres-accent">${slideText(slide.accent||"REFLECT")}</span><h1 class="pres-title">${slideText(slide.title)}</h1>${slide.body?`<p class="pres-body">${slideText(slide.body)}</p>`:""}<ul class="pres-list">${slide.items.map(item=>`<li>${slideText(item)}</li>`).join("")}</ul></div></div>`;
+        if(slide.quote) return `<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-quote">“${slideText(slide.body)}”</div><h1 class="pres-title" style="font-size:clamp(28px,4vw,48px);margin-top:34px">${slideText(slide.title)}</h1></div>`;
+        return `<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-card"><h1 class="pres-title">${slideText(slide.title)}</h1><p class="pres-body">${slideText(slide.body)}</p>${slide.html||""}</div></div>`;
+      }
       function renderPresentationSlide(){
         if(!presentationSlides.length)return;
-        const slide=presentationSlides[presentationIndex];
-        let html="";
-        if(slide.cover||slide.closing){
-          html=`<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-accent">${slideText(slide.accent)}</div><h1 class="pres-title">${slideText(slide.title)}</h1><p class="pres-body">${slideText(slide.body)}</p></div>`;
-        }else if(slide.items&&slide.items.length){
-          html=`<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-card"><span class="pres-accent">${slideText(slide.accent||"REFLECT")}</span><h1 class="pres-title">${slideText(slide.title)}</h1>${slide.body?`<p class="pres-body">${slideText(slide.body)}</p>`:""}<ul class="pres-list">${slide.items.map(item=>`<li>${slideText(item)}</li>`).join("")}</ul></div></div>`;
-        }else if(slide.quote){
-          html=`<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-quote">“${slideText(slide.body)}”</div><h1 class="pres-title" style="font-size:clamp(28px,4vw,48px);margin-top:34px">${slideText(slide.title)}</h1></div>`;
-        }else{
-          html=`<div class="pres-content"><p class="pres-kicker">${slideText(slide.kicker)}</p><div class="pres-card"><h1 class="pres-title">${slideText(slide.title)}</h1><p class="pres-body">${slideText(slide.body)}</p>${slide.html||""}</div></div>`;
-        }
-        presentationSlide.innerHTML=html;
+        presentationSlide.innerHTML=slideHtml(presentationSlides[presentationIndex]);
         $("presentation-counter").textContent=`${presentationIndex+1} / ${presentationSlides.length}`;
         $("presentation-progress-fill").style.width=`${((presentationIndex+1)/presentationSlides.length)*100}%`;
         $("presentation-prev").disabled=presentationIndex===0;
@@ -1807,6 +1982,157 @@ Remember: Jesus is the Vine. As we remain in Him, His life flows through us and 
       document.addEventListener("fullscreenchange",()=>{
         if(!document.fullscreenElement&&!presentation.hidden){presentation.hidden=true;document.body.style.overflow="";}
       });
+
+      // Save a standalone, offline-friendly HTML slide deck that can be opened
+      // directly on a TV, computer, or phone without Little Branch or the backend.
+      const PRESENTATION_DECK_CSS = `
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{background:#fbf8ed;overflow:hidden;font-family:"DM Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+    .presentation{position:fixed;inset:0;background:radial-gradient(ellipse at 80% 15%,#eaf1dc 0,transparent 34%),radial-gradient(ellipse at 10% 90%,#f7e8df 0,transparent 32%),#fbf8ed;color:#344333;display:flex;flex-direction:column;padding:clamp(18px,3vw,42px) clamp(20px,5vw,76px);overflow:hidden}
+    .presentation:before{content:"";position:absolute;width:36vw;height:36vw;min-width:260px;min-height:260px;border:1px solid #dfe8d3;border-radius:50%;right:-13vw;bottom:-19vw;pointer-events:none}
+    .presentation-top,.presentation-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .presentation-brand{font:900 13px "Nunito","DM Sans","Segoe UI",system-ui,sans-serif;letter-spacing:2px;color:#527b56;display:flex;align-items:center;gap:10px}
+    .presentation-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:#dcebcf;font-size:17px}
+    .presentation-sub{font:700 10px "DM Sans","Segoe UI",system-ui,sans-serif;letter-spacing:1.5px;color:#9aa58e}
+    .presentation-top-actions{display:flex;align-items:center;gap:20px;color:#899486;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+    .presentation-icon-btn,.presentation-buttons button{border:1px solid #dfe6d6;background:#fffdf7;color:#527b56;border-radius:50%;width:44px;height:44px;font-size:25px;cursor:pointer;box-shadow:0 4px 14px #5266420c}
+    .presentation-slide{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(22px,5vh,64px) 2vw;text-align:center}
+    .deck-slide{display:none;width:100%;height:100%;align-items:center;justify-content:center}
+    .deck-slide.is-active{display:flex}
+    .pres-content{width:min(1100px,100%);max-height:100%;overflow:auto;margin:auto;animation:pres-in .35s ease both}
+    @keyframes pres-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .pres-kicker{font-size:clamp(11px,1.2vw,15px);font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#83a078;margin:0 0 22px}
+    .pres-title{font:900 clamp(38px,6.2vw,82px)/1.04 "Nunito","DM Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.045em;color:#344333;margin:0 auto 24px;max-width:1000px}
+    .pres-body{font-size:clamp(19px,2.3vw,30px);line-height:1.55;color:#687664;max-width:900px;margin:0 auto;white-space:pre-wrap}
+    .pres-accent{display:inline-block;margin:0 auto 26px;padding:10px 18px;border-radius:999px;background:#e8f0df;color:#5c8058;font-size:clamp(12px,1.3vw,16px);font-weight:800;letter-spacing:1px}
+    .pres-card{display:inline-block;text-align:left;background:#fffefa;border:1px solid #e8eadc;border-radius:28px;padding:clamp(24px,4vw,48px);box-shadow:0 18px 55px #52664212;max-width:920px;width:100%}
+    .pres-card .pres-title{font-size:clamp(30px,4.4vw,58px);margin:12px 0 18px}
+    .pres-list{list-style:none;padding:0;margin:24px auto 0;display:grid;gap:14px;max-width:850px;text-align:left}
+    .pres-list li{position:relative;padding:16px 20px 16px 54px;border-radius:17px;background:#fffefa;border:1px solid #e9ecdf;font-size:clamp(17px,1.9vw,24px);line-height:1.4;color:#586654}
+    .pres-list li:before{content:"✦";position:absolute;left:20px;top:17px;color:#8eaf7e}
+    .pres-quote{font:700 clamp(24px,3.4vw,44px)/1.35 "Nunito","DM Sans","Segoe UI",system-ui,sans-serif;color:#527b56;max-width:930px;margin:0 auto}
+    .presentation-progress{position:absolute;top:-15px;left:0;right:0;height:3px;background:#e8ecdf;border-radius:5px;overflow:hidden}
+    .presentation-progress span{display:block;width:0;height:100%;background:#7fa576;transition:width .25s ease}
+    .presentation-controls{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .presentation-hint{font-size:10px;letter-spacing:1.5px;color:#9aa58e;font-weight:800}
+    .presentation-buttons{display:flex;gap:10px}
+    .presentation-buttons button{font-size:22px}
+    .presentation-buttons button:disabled{opacity:.35;cursor:not-allowed}
+    @media(max-width:650px){.presentation{padding:16px 18px 20px}.presentation-sub,.presentation-hint{display:none}.presentation-slide{padding:18px 0}.presentation-top{gap:8px}.presentation-top-actions{gap:8px}.pres-list li{padding:12px 14px 12px 42px}.pres-list li:before{left:14px;top:13px}.presentation-controls{justify-content:flex-end}}
+    @media(prefers-reduced-motion:reduce){.pres-content{animation:none}.presentation-progress span{transition:none}}
+`;
+      function presentationFileName(guide){
+        const base = String(guide&&guide.title||"Little Branch presentation").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,70) || "Little Branch presentation";
+        return base+" - TV presentation.html";
+      }
+      function buildPresentationDocument(guide, slides){
+        const deckTitle = String(guide&&guide.title||"Little Branch group guide")+" · TV presentation";
+        const sections = slides.map((slide,index)=>`<section class="deck-slide${index===0?" is-active":""}" data-slide="${index}" aria-hidden="${index===0?"false":"true"}">${slideHtml(slide)}</section>`).join("\n");
+        const deckScript = `
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll(".deck-slide"));
+  var index=0;
+  var counter=document.getElementById("deck-counter");
+  var prev=document.getElementById("deck-prev");
+  var next=document.getElementById("deck-next");
+  var fill=document.getElementById("deck-progress-fill");
+  function show(n){
+    index=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(slide,i){
+      var active=i===index;
+      slide.classList.toggle("is-active",active);
+      slide.setAttribute("aria-hidden",active?"false":"true");
+    });
+    counter.textContent=(index+1)+" / "+slides.length;
+    fill.style.width=((index+1)/slides.length*100)+"%";
+    prev.disabled=index===0;
+    next.disabled=index===slides.length-1;
+  }
+  function toggleFullscreen(){
+    if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen();return;}
+    if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+  }
+  prev.addEventListener("click",function(){show(index-1);});
+  next.addEventListener("click",function(){show(index+1);});
+  document.getElementById("deck-fullscreen").addEventListener("click",toggleFullscreen);
+  document.addEventListener("keydown",function(event){
+    if(event.key==="ArrowRight"||event.key===" "||event.key==="PageDown"){event.preventDefault();show(index+1);}
+    else if(event.key==="ArrowLeft"||event.key==="PageUp"){event.preventDefault();show(index-1);}
+    else if(event.key==="Home"){event.preventDefault();show(0);}
+    else if(event.key==="End"){event.preventDefault();show(slides.length-1);}
+    else if(event.key==="f"||event.key==="F"){event.preventDefault();toggleFullscreen();}
+  });
+  var startX=null;
+  document.addEventListener("touchstart",function(event){if(event.touches&&event.touches.length===1)startX=event.touches[0].clientX;},{passive:true});
+  document.addEventListener("touchend",function(event){
+    if(startX===null||!event.changedTouches||!event.changedTouches.length)return;
+    var dx=event.changedTouches[0].clientX-startX;startX=null;
+    if(Math.abs(dx)>45)show(index+(dx<0?1:-1));
+  },{passive:true});
+  show(0);
+})();`;
+        return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${escapeHtml(deckTitle)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>${PRESENTATION_DECK_CSS}</style>
+</head>
+<body>
+<div class="presentation" role="application" aria-label="${escapeHtml(deckTitle)}">
+ <header class="presentation-top">
+  <div class="presentation-brand"><span class="presentation-mark">✦</span> LITTLE BRANCH <span class="presentation-sub">· GROUP GUIDE</span></div>
+  <div class="presentation-top-actions"><span id="deck-counter">1 / ${slides.length}</span><button id="deck-fullscreen" class="presentation-icon-btn" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen">⤢</button></div>
+ </header>
+ <main id="deck-slide" class="presentation-slide" aria-live="polite">
+${sections}
+ </main>
+ <footer class="presentation-bottom">
+  <div class="presentation-progress"><span id="deck-progress-fill"></span></div>
+  <div class="presentation-controls"><span class="presentation-hint">← → TO NAVIGATE · F FULLSCREEN</span><div class="presentation-buttons"><button id="deck-prev" type="button" aria-label="Previous slide">←</button><button id="deck-next" type="button" aria-label="Next slide">→</button></div></div>
+ </footer>
+</div>
+<script>${deckScript}<\/script>
+</body>
+</html>`;
+      }
+      function savePresentationFile(){
+        if(!currentGuide){$("leader-feedback").textContent="Build or open a guide before saving a presentation.";return;}
+        const slides = createPresentationSlides(currentGuide);
+        const filename = presentationFileName(currentGuide);
+        try{
+          const html = buildPresentationDocument(currentGuide, slides);
+          const blob = new Blob([html],{type:"text/html;charset=utf-8"});
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1500);
+          $("leader-feedback").textContent = "Saved "+filename+". Open that file on your TV, computer, or phone to run the presentation.";
+          const saveButton = $("presentation-save");
+          if(saveButton && !presentation.hidden){
+            const original = saveButton.dataset.label || saveButton.textContent;
+            saveButton.dataset.label = original;
+            saveButton.textContent = "Saved ✓";
+            setTimeout(()=>{saveButton.textContent = original;},1800);
+          }
+        }catch(error){
+          console.error(error);
+          $("leader-feedback").textContent = "Could not save the presentation in this browser.";
+        }
+      }
+      $("save-presentation").addEventListener("click",savePresentationFile);
+      $("presentation-save").addEventListener("click",savePresentationFile);
 
       renderSaved();
     })();
